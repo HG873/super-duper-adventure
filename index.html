@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤪 병맛튜브</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&family=Rajdhani:wght@700&display=swap');
+:root{--bg:#080810;--bg2:#0e0e1c;--card:#12121f;--border:#252540;--accent:#ff2d78;--accent2:#00e5ff;--accent3:#ffe600;--text:#f0f0ff;--sub:#7778aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 85% 10%,rgba(255,45,120,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 15% 90%,rgba(0,229,255,.05) 0%,transparent 60%);pointer-events:none;z-index:0;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* AUTH */
+#authScreen{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:38px;width:100%;max-width:420px;position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));}
+.auth-logo{font-family:'Black Han Sans',sans-serif;font-size:30px;text-align:center;margin-bottom:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-sub{text-align:center;color:var(--sub);font-size:13px;margin-bottom:26px;}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin-bottom:22px;}
+.auth-tab{flex:1;background:transparent;border:none;color:var(--sub);padding:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:8px;transition:all .2s;}
+.auth-tab.active{background:var(--accent);color:#fff;}
+.auth-field{margin-bottom:13px;}
+.auth-field label{font-size:11px;color:var(--sub);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;}
+.auth-field input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;}
+.auth-field input:focus{border-color:var(--accent2);}
+.auth-btn{width:100%;background:linear-gradient(90deg,var(--accent),#ff6b9d);border:none;color:#fff;border-radius:10px;padding:13px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:6px;transition:all .2s;letter-spacing:1px;}
+.auth-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,45,120,.4);}
+.auth-err{background:rgba(255,45,120,.12);border:1px solid rgba(255,45,120,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin-bottom:14px;display:none;}
+.auth-loading{text-align:center;padding:10px;color:var(--sub);font-size:13px;display:none;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(8,8,16,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px;}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:26px;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:logoGlitch 6s infinite;flex-shrink:0;}
+@keyframes logoGlitch{0%,94%,100%{transform:none}95%{transform:translateX(-2px);filter:hue-rotate(40deg)}97%{transform:translateX(2px)}}
+.search-bar{flex:1;max-width:560px;display:flex;}
+.search-bar input{flex:1;background:var(--card);border:1px solid var(--border);border-right:none;border-radius:8px 0 0 8px;padding:9px 14px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;}
+.search-bar input:focus{border-color:var(--accent2);}
+.search-bar button{background:var(--accent);border:none;border-radius:0 8px 8px 0;padding:9px 18px;cursor:pointer;font-size:15px;transition:background .2s;}
+.search-bar button:hover{background:#ff5290;}
+.header-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.upload-btn{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:700;transition:all .2s;white-space:nowrap;}
+.upload-btn:hover{background:var(--accent);color:#fff;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 12px 5px 6px;cursor:pointer;}
+.user-chip .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;}
+.user-chip .uname{font-size:12px;font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.logout-btn{background:transparent;border:1px solid var(--border);color:var(--sub);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;}
+.logout-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* LAYOUT */
+main{display:flex;min-height:calc(100vh - 57px);position:relative;z-index:1;}
+.sidebar{width:210px;flex-shrink:0;padding:16px 10px;border-right:1px solid var(--border);position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;}
+.sidebar-section{margin-bottom:20px;}
+.sidebar-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--sub);text-transform:uppercase;padding:0 8px;margin-bottom:6px;}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:all .15s;font-size:13px;color:var(--sub);border:1px solid transparent;}
+.sidebar-item:hover{background:var(--card);color:var(--text);border-color:var(--border);}
+.sidebar-item.active{background:rgba(255,45,120,.1);color:var(--accent);border-color:rgba(255,45,120,.25);}
+.sidebar-item .ic{font-size:16px;width:22px;text-align:center;}
+.content{flex:1;padding:20px;overflow-y:auto;}
+
+/* ALGO */
+.algo-panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:20px;position:relative;overflow:hidden;}
+.algo-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3),var(--accent));background-size:200%;animation:shimmer 2s linear infinite;}
+@keyframes shimmer{0%{background-position:200%}100%{background-position:-200%}}
+.algo-title{font-family:'Black Han Sans',sans-serif;font-size:13px;margin-bottom:12px;color:var(--accent3);}
+.algo-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.algo-label{font-size:11px;color:var(--sub);width:65px;flex-shrink:0;}
+.algo-bar-bg{flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
+.algo-bar{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.algo-val{font-size:11px;font-family:'Rajdhani',sans-serif;font-weight:700;width:32px;text-align:right;}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-family:'Black Han Sans',sans-serif;font-size:17px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:inline-block;width:3px;height:18px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px;margin-bottom:20px;border:1px solid var(--border);overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;background:transparent;border:none;color:var(--sub);padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:7px;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{background:var(--accent);color:#fff;box-shadow:0 0 12px rgba(255,45,120,.4);}
+
+/* VIDEO GRID */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:32px;}
+.video-card{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:all .25s;position:relative;}
+.video-card:hover{transform:translateY(-4px);border-color:rgba(255,45,120,.35);box-shadow:0 8px 28px rgba(255,45,120,.1);}
+.video-card.trending::after{content:'🔥 HOT';position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;}
+.video-thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;overflow:hidden;}
+.thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.video-card:hover .thumb-overlay{background:rgba(0,0,0,.3);}
+.play-circle{width:44px;height:44px;background:rgba(255,45,120,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:0;transition:opacity .2s;}
+.video-card:hover .play-circle{opacity:1;}
+.thumb-dur{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700;font-family:'Rajdhani',sans-serif;}
+.video-info{padding:11px 12px 8px;}
+.video-title{font-size:13px;font-weight:700;line-height:1.4;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.video-ch{font-size:12px;color:var(--sub);margin-bottom:3px;}
+.video-stats{display:flex;gap:8px;font-size:11px;color:var(--sub);}
+.video-actions{padding:7px 12px 10px;display:flex;gap:6px;border-top:1px solid var(--border);}
+.act-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--sub);font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:4px;}
+.act-btn:hover{border-color:var(--accent);color:var(--accent);}
+.act-btn.liked{border-color:var(--accent);color:var(--accent);background:rgba(255,45,120,.08);}
+
+/* HERO */
+.hero{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:22px;margin-bottom:28px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;position:relative;overflow:hidden;}
+.hero::before{content:'🎬';position:absolute;font-size:180px;opacity:.03;right:-10px;top:-10px;pointer-events:none;}
+.hero-thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:60px;cursor:pointer;position:relative;overflow:hidden;border:1px solid var(--border);transition:transform .3s;}
+.hero-thumb:hover{transform:scale(1.02);}
+.hero-play{width:64px;height:64px;background:rgba(255,45,120,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 20px rgba(255,45,120,.5);transition:transform .2s;}
+.hero-thumb:hover .hero-play{transform:scale(1.1);}
+.hero-dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.85);padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;font-family:'Rajdhani',sans-serif;}
+.hero-info h2{font-family:'Black Han Sans',sans-serif;font-size:20px;line-height:1.3;margin-bottom:10px;background:linear-gradient(90deg,var(--text),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-meta{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-bottom:12px;}
+.hero-desc{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.hero-acts{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-p{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 0 16px rgba(255,45,120,.5);}
+.btn-s{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 20px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-s:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(8px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:900px;margin:auto;animation:slideUp .3s ease;position:relative;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.1);border:none;color:var(--text);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;z-index:10;transition:background .2s;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--accent);}
+.modal-video-wrap{aspect-ratio:16/9;background:#000;border-radius:16px 16px 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;}
+.modal-video-wrap video{width:100%;height:100%;object-fit:contain;}
+.video-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);font-size:14px;}
+.modal-body{padding:18px 22px;}
+.modal-title{font-family:'Black Han Sans',sans-serif;font-size:19px;margin-bottom:12px;}
+.modal-meta-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+.ch-row{display:flex;align-items:center;gap:10px;}
+.ch-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;}
+.ch-name{font-weight:700;font-size:14px;}
+.ch-subs{font-size:11px;color:var(--sub);}
+.sub-btn{background:var(--accent);border:none;color:#fff;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;margin-left:auto;}
+.sub-btn:hover{transform:scale(1.05);box-shadow:0 0 12px rgba(255,45,120,.5);}
+.sub-btn.subed{background:transparent;border:1px solid var(--sub);color:var(--sub);}
+.modal-act-row{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:18px;flex-wrap:wrap;}
+.modal-act-btn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:20px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.modal-act-btn:hover{border-color:var(--accent);color:var(--accent);}
+.modal-act-btn.active{background:rgba(255,45,120,.12);border-color:var(--accent);color:var(--accent);}
+
+/* COMMENTS */
+.comments-h{font-family:'Black Han Sans',sans-serif;font-size:15px;margin-bottom:14px;}
+.comment-inp-row{display:flex;gap:10px;margin-bottom:18px;}
+.comment-av{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;}
+.comment-inp-wrap{flex:1;display:flex;flex-direction:column;gap:6px;}
+.comment-inp-wrap input{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;}
+.comment-inp-wrap input:focus{border-color:var(--accent2);}
+.comment-submit{background:var(--accent);border:none;color:#fff;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;align-self:flex-end;transition:all .2s;}
+.comment-submit:hover{transform:translateY(-1px);}
+.comment{display:flex;gap:10px;margin-bottom:14px;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.c-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;}
+.c-author{font-size:12px;font-weight:700;margin-bottom:3px;}
+.c-time{font-size:10px;color:var(--sub);font-weight:400;margin-left:6px;}
+.c-text{font-size:13px;line-height:1.5;}
+
+/* UPLOAD MODAL */
+.upload-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;margin:auto;animation:slideUp .3s ease;position:relative;padding:26px;max-height:90vh;overflow-y:auto;}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px;background:var(--card);}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(255,45,120,.05);}
+.file-preview{display:none;margin-bottom:14px;}
+.file-preview video{width:100%;border-radius:8px;max-height:190px;background:#000;}
+.file-info-txt{font-size:11px;color:var(--sub);margin-top:5px;}
+.prog-wrap{display:none;margin-bottom:14px;}
+.prog-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;}
+.prog-bar-bg{background:var(--border);border-radius:4px;height:5px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;width:0%;transition:width .3s;}
+.form-field{margin-bottom:12px;}
+.form-field label{font-size:11px;color:var(--sub);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;}
+.form-field input,.form-field textarea,.form-field select{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--accent2);}
+.form-field textarea{resize:vertical;}
+.err-box{background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--accent);margin-bottom:12px;display:none;}
+
+/* TOAST */
+.toast-cont{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px;animation:toastIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast.ok{border-left:3px solid var(--accent);}
+.toast.info{border-left:3px solid var(--accent2);}
+.toast.err{border-left:3px solid #ff6b35;}
+@keyframes toastIn{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;gap:12px;color:var(--sub);font-size:14px;flex-direction:column;}
+.spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:768px){.sidebar{display:none}.hero{grid-template-columns:1fr}.search-bar{display:none}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">🤪 병맛튜브</div>
+    <div class="auth-sub">세상에서 제일 이상한 영상 플랫폼</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login',this)">로그인</button>
+      <button class="auth-tab" onclick="switchTab('signup',this)">회원가입</button>
+    </div>
+    <div id="authErr" class="auth-err"></div>
+    <div id="authLoading" class="auth-loading">⏳ 처리 중...</div>
+
+    <div id="loginForm">
+      <div class="auth-field"><label>이메일</label><input id="loginEmail" type="email" placeholder="email@example.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="auth-field"><label>비밀번호</label><input id="loginPw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="auth-btn" onclick="doLogin()">🚀 로그인</button>
+    </div>
+
+    <div id="signupForm" style="display:none">
+      <div class="auth-field"><label>채널명 (이름)</label><input id="signupName" type="text" placeholder="병맛유저123"></div>
+      <div class="auth-field"><label>이메일</label><input id="signupEmail" type="email" placeholder="email@example.com"></div>
+      <div class="auth-field"><label>비밀번호</label><input id="signupPw" type="password" placeholder="6자 이상"></div>
+      <button class="auth-btn" onclick="doSignup()">🎉 회원가입</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <header>
+    <div class="logo" onclick="showHome()">🤪병맛튜브</div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 이상한 영상 검색..." onkeydown="if(event.key==='Enter')searchVideos()">
+      <button onclick="searchVideos()">🔍</button>
+    </div>
+    <div class="header-right">
+      <button class="upload-btn" onclick="openUploadModal()">+ 업로드</button>
+      <div class="user-chip">
+        <div class="av" id="headerAv">?</div>
+        <span class="uname" id="headerName">...</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+  <main>
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">메뉴</div>
+        <div class="sidebar-item active" id="nav-home" onclick="setNav('home');showHome()"><span class="ic">🏠</span>홈</div>
+        <div class="sidebar-item" id="nav-trend" onclick="setNav('trend');showTrending()"><span class="ic">🔥</span>인기영상</div>
+        <div class="sidebar-item" id="nav-subs" onclick="setNav('subs');showSubscriptions()"><span class="ic">🔔</span>구독</div>
+        <div class="sidebar-item" id="nav-my" onclick="setNav('my');showMyVideos()"><span class="ic">👾</span>내 영상</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">카테고리</div>
+        <div class="sidebar-item" onclick="filterCat('병맛')"><span class="ic">😂</span>병맛</div>
+        <div class="sidebar-item" onclick="filterCat('게임')"><span class="ic">🎮</span>게임</div>
+        <div class="sidebar-item" onclick="filterCat('음악')"><span class="ic">🎵</span>음악</div>
+        <div class="sidebar-item" onclick="filterCat('먹방')"><span class="ic">🌮</span>먹방</div>
+        <div class="sidebar-item" onclick="filterCat('공포')"><span class="ic">👻</span>공포</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="algo-panel" style="margin:0;border-radius:8px;">
+          <div class="algo-title">🧠 알고리즘</div>
+          <div id="sidebarAlgo"></div>
+        </div>
+      </div>
+    </aside>
+    <div class="content" id="mainContent"></div>
+  </main>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="videoModal">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModalOverlay">
+  <div class="upload-modal">
+    <button class="modal-close" onclick="closeUploadModal()">✕</button>
+    <h2 style="font-family:'Black Han Sans',sans-serif;font-size:20px;margin-bottom:5px;">🎬 영상 업로드</h2>
+    <p style="font-size:12px;color:var(--sub);margin-bottom:16px;">MP4 · WebM · MOV 지원</p>
+    <div class="drop-zone" id="dropZone"
+      onclick="document.getElementById('fileInput').click()"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="event.preventDefault();this.classList.remove('drag-over');handleFileDrop(event)">
+      <div style="font-size:40px;margin-bottom:8px;">📁</div>
+      <div style="font-weight:700;margin-bottom:4px;font-size:14px;">클릭 또는 드래그앤드롭</div>
+      <div style="font-size:12px;color:var(--sub);">MP4 · WebM · MOV · AVI</div>
+      <input type="file" id="fileInput" accept="video/*" style="display:none" onchange="handleFileSelect(this.files[0])">
+    </div>
+    <div class="file-preview" id="filePreview">
+      <video id="previewVid" controls style="width:100%;border-radius:8px;max-height:190px;background:#000;"></video>
+      <div class="file-info-txt" id="fileInfoTxt"></div>
+    </div>
+    <div class="prog-wrap" id="progWrap">
+      <div class="prog-top"><span style="color:var(--sub);">업로드 중...</span><span id="progPct" style="color:var(--accent);font-weight:700;">0%</span></div>
+      <div class="prog-bar-bg"><div class="prog-bar" id="progBar"></div></div>
+    </div>
+    <div class="form-field"><label>제목 *</label><input id="upTitle" type="text" placeholder="영상 제목"></div>
+    <div class="form-field"><label>설명</label><textarea id="upDesc" rows="2" placeholder="설명 입력..."></textarea></div>
+    <div class="form-field">
+      <label>카테고리</label>
+      <select id="upCat">
+        <option value="병맛">😂 병맛</option>
+        <option value="게임">🎮 게임</option>
+        <option value="음악">🎵 음악</option>
+        <option value="먹방">🌮 먹방</option>
+        <option value="공포">👻 공포</option>
+      </select>
+    </div>
+    <div class="err-box" id="upErr"></div>
+    <button id="upSubmitBtn" class="btn-p" onclick="submitUpload()" style="width:100%;justify-content:center;opacity:.5;pointer-events:none;">
+      📁 파일을 먼저 선택하세요
+    </button>
+  </div>
+</div>
+
+<div class="toast-cont" id="toastCont"></div>
+
+<script>
+const BASE = 'https://rozella-bractless-matilde.ngrok-free.dev';
+let TOKEN = null, ME = null, videos = [], likes = {}, subsByName = {};
+let selectedFile = null;
+
+const EMOJIS = ['🤪','😂','🎮','🌮','👻','🎵','🔥','💀','🤯','😱','🫠','🤡','👾','🦆','🐸'];
+const COLORS  = ['#ff2d78','#00e5ff','#ffe600','#8b5cf6','#10b981','#f97316'];
+const rndE = () => EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+const rndC = () => COLORS[Math.floor(Math.random()*COLORS.length)];
+const algoData = {'❤️ 좋아요':50,'💬 댓글':30,'👁 조회수':70,'🔔 구독':40,'🕐 시청':60};
+const algoCols = ['#ff2d78','#00e5ff','#ffe600','#8b5cf6','#10b981'];
+
+// ── API ──
+async function api(method, path, body=null, isForm=false) {
+  const headers = {'ngrok-skip-browser-warning':'true'};
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (body && !isForm) headers['Content-Type'] = 'application/json';
+  const res = await fetch(BASE + path, {
+    method, headers,
+    body: isForm ? body : (body ? JSON.stringify(body) : null)
+  });
+  return res.json();
+}
+
+function fmtV(n){if(!n)return'0';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(0)+'K';return String(n);}
+function ago(d){if(!d)return'';const m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전';}
+function fmtDur(s){if(!s||isNaN(s))return'?:??';return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;}
+
+// ── AUTH ──
+function switchTab(tab, el) {
+  document.querySelectorAll('.auth-tab').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginForm').style.display = tab==='login'?'block':'none';
+  document.getElementById('signupForm').style.display = tab==='signup'?'block':'none';
+  document.getElementById('authErr').style.display = 'none';
+}
+
+function authErr(msg){const e=document.getElementById('authErr');e.textContent=msg;e.style.display='block';document.getElementById('authLoading').style.display='none';}
+function authLoad(show){document.getElementById('authLoading').style.display=show?'block':'none';document.getElementById('authErr').style.display='none';}
+
+async function doLogin() {
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw=document.getElementById('loginPw').value;
+  if (!email||!pw) return authErr('이메일과 비밀번호를 입력하세요');
+  authLoad(true);
+  const res = await api('POST','/api/auth/login',{email,password:pw});
+  if (res.token) {
+    TOKEN = res.token;
+    ME = {id:res.userId, email:res.email, role:res.role, name:email.split('@')[0]};
+    await afterLogin();
+  } else {
+    authErr(res.message||res.error||'로그인 실패! 이메일/비밀번호 확인해주세요');
+  }
+}
+
+async function doSignup() {
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pw=document.getElementById('signupPw').value;
+  if (!name||!email||!pw) return authErr('모든 항목을 입력하세요');
+  if (pw.length<6) return authErr('비밀번호는 6자 이상이어야 해요');
+  authLoad(true);
+
+  // 1. 운영자 계정 생성
+  const r1 = await api('POST','/api/admin/users',{email,password:pw,role:'user'});
+  if (!r1.success && !r1.id && !r1.message?.includes('created')) {
+    // end-user로도 시도
+    const r2 = await api('POST','/api/end-users',{email,password:pw,name});
+    if (!r2.id && !r2.success) {
+      return authErr(r1.message||r1.error||'회원가입 실패! 이미 있는 이메일일 수 있어요');
+    }
+  }
+
+  // 2. 로그인
+  const loginRes = await api('POST','/api/auth/login',{email,password:pw});
+  if (loginRes.token) {
+    TOKEN = loginRes.token;
+    ME = {id:loginRes.userId, email:loginRes.email, role:loginRes.role, name};
+    // end-user에도 이름 저장 시도
+    try { await api('POST','/api/end-users',{email,password:pw,name}); } catch(e){}
+    await afterLogin();
+  } else {
+    authErr('가입 완료! 로그인 탭에서 로그인해주세요');
+    switchTab('login', document.querySelectorAll('.auth-tab')[0]);
+  }
+}
+
+async function afterLogin() {
+  // end-users에서 이름 가져오기
+  try {
+    const eu = await api('GET','/api/end-users');
+    const me = (Array.isArray(eu)?eu:(eu.data||[])).find(u=>u.email===ME.email);
+    if (me?.name) ME.name = me.name;
+  } catch(e){}
+
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('headerAv').textContent = (ME.name||ME.email)[0].toUpperCase();
+  document.getElementById('headerName').textContent = ME.name||ME.email.split('@')[0];
+
+  await initDB();
+  await Promise.all([loadVideos(), loadLikes(), loadSubs()]);
+  showHome();
+  renderAlgo('sidebarAlgo');
+  showToast('환영해요, '+(ME.name||ME.email.split('@')[0])+'! 🎉','ok');
+}
+
+async function doLogout() {
+  try { await api('POST','/api/auth/logout'); } catch(e){}
+  TOKEN=null; ME=null; videos=[]; likes={}; subsByName={};
+  document.getElementById('app').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPw').value='';
+}
+
+// ── DB INIT ──
+async function initDB() {
+  const existRes = await api('GET','/api/tables');
+  const existing = Array.isArray(existRes)?existRes:(existRes.data||[]);
+
+  if (!existing.includes('videos')) {
+    await api('POST','/api/tables',{name:'videos',columns:[
+      {name:'id',type:'INTEGER',primary:true},{name:'title',type:'TEXT',nullable:false},
+      {name:'description',type:'TEXT'},{name:'channel',type:'TEXT',nullable:false},
+      {name:'owner_id',type:'INTEGER'},{name:'category',type:'TEXT'},{name:'emoji',type:'TEXT'},
+      {name:'duration',type:'TEXT'},{name:'views',type:'INTEGER'},{name:'file_id',type:'INTEGER'},
+      {name:'created_at',type:'TEXT'}
+    ]});
+    const samples=[
+      {title:'냉장고에서 나온 귀신 근황',description:'진짜 귀신인지 확인해봤습니다',channel:'병맛황제',category:'병맛',emoji:'👻',duration:'5:32',views:423000},
+      {title:'고양이가 피아노 연주 (진짜임)',description:'우리 집 고양이가 갑자기...',channel:'이상한TV',category:'음악',emoji:'🐱',duration:'3:14',views:891000},
+      {title:'라면에 콜라 넣어봤습니다',description:'절대 따라하지 마세요',channel:'먹방킹',category:'먹방',emoji:'🍜',duration:'8:45',views:234000},
+      {title:'롤 브론즈→챌린저 도전기 (실패)',description:'오늘도 실패했습니다',channel:'게임귀신',category:'게임',emoji:'🎮',duration:'15:20',views:567000},
+      {title:'한강 치킨 비둘기한테 뺏김',description:'비둘기야 왜그래..',channel:'이상한TV',category:'병맛',emoji:'🐦',duration:'2:58',views:1200000},
+      {title:'자정 편의점 알바 생긴 일',description:'손님이 좀 이상했어요',channel:'공포천국',category:'공포',emoji:'😱',duration:'12:01',views:789000},
+    ];
+    for(const v of samples) await api('POST','/api/tables/videos/data',{...v,owner_id:0,file_id:null,created_at:new Date().toISOString()});
+  } else {
+    for(const col of ['file_id INTEGER','owner_id INTEGER']) {
+      try{await api('POST','/api/sql/execute',{sql:`ALTER TABLE videos ADD COLUMN ${col}`});}catch(e){}
+    }
+  }
+
+  if (!existing.includes('likes')) {
+    await api('POST','/api/tables',{name:'likes',columns:[
+      {name:'id',type:'INTEGER',primary:true},{name:'video_id',type:'INTEGER',nullable:false},
+      {name:'user_id',type:'INTEGER',nullable:false},{name:'created_at',type:'TEXT'}
+    ]});
+  }
+
+  if (!existing.includes('comments')) {
+    await api('POST','/api/tables',{name:'comments',columns:[
+      {name:'id',type:'INTEGER',primary:true},{name:'video_id',type:'INTEGER',nullable:false},
+      {name:'user_id',type:'INTEGER'},{name:'user_name',type:'TEXT',nullable:false},
+      {name:'content',type:'TEXT',nullable:false},{name:'emoji',type:'TEXT'},
+      {name:'color',type:'TEXT'},{name:'created_at',type:'TEXT'}
+    ]});
+  }
+
+  if (!existing.includes('subscriptions')) {
+    await api('POST','/api/tables',{name:'subscriptions',columns:[
+      {name:'id',type:'INTEGER',primary:true},{name:'subscriber_id',type:'INTEGER',nullable:false},
+      {name:'channel_name',type:'TEXT',nullable:false},{name:'channel_owner_id',type:'INTEGER'},
+      {name:'created_at',type:'TEXT'}
+    ]});
+  }
+
+  const bRes = await api('GET','/api/buckets');
+  const buckets=(Array.isArray(bRes)?bRes:(bRes.data||[])).map(b=>b.name||b);
+  if(!buckets.includes('videos')) await api('POST','/api/buckets',{name:'videos',public:false});
+  if(!buckets.includes('thumbnails')) await api('POST','/api/buckets',{name:'thumbnails',public:true});
+}
+
+// ── LOAD ──
+async function loadVideos() {
+  try{const r=await api('GET','/api/tables/videos/data');videos=Array.isArray(r)?r:(r.data||[]);}catch(e){videos=[];}
+}
+async function loadLikes() {
+  try{
+    const r=await api('POST','/api/sql/execute',{sql:`SELECT * FROM likes WHERE user_id=${ME.id}`});
+    likes={};(r.data||[]).forEach(l=>likes[l.video_id]=l.id);
+  }catch(e){likes={};}
+}
+async function loadSubs() {
+  try{
+    const r=await api('POST','/api/sql/execute',{sql:`SELECT * FROM subscriptions WHERE subscriber_id=${ME.id}`});
+    subsByName={};(r.data||[]).forEach(s=>subsByName[s.channel_name]=s.id);
+  }catch(e){subsByName={};}
+}
+
+// ── LIKE ──
+async function toggleLike(videoId, e) {
+  if(e) e.stopPropagation();
+  if(likes[videoId]) {
+    await api('DELETE',`/api/tables/likes/data/${likes[videoId]}`);
+    delete likes[videoId];
+    refreshLikeBtns(videoId,false);
+    showToast('좋아요 취소 💔','info');
+  } else {
+    const r=await api('POST','/api/tables/likes/data',{video_id:videoId,user_id:ME.id,created_at:new Date().toISOString()});
+    if(r.id){likes[videoId]=r.id;refreshLikeBtns(videoId,true);showToast('좋아요! ❤️','ok');}
+  }
+  algoData['❤️ 좋아요']=Math.min(100,algoData['❤️ 좋아요']+3);
+  renderAlgo('sidebarAlgo');renderAlgo('modalAlgo');
+  loadLikeCount(videoId);
+}
+function refreshLikeBtns(vid,liked) {
+  document.querySelectorAll(`[data-likeid="${vid}"]`).forEach(b=>{
+    b.classList.toggle('liked',liked);
+    b.querySelector('.lic').textContent=liked?'❤️':'🤍';
+  });
+}
+
+// ── SUBSCRIBE ──
+async function toggleSub(channelName, channelOwnerId, btn) {
+  if(subsByName[channelName]) {
+    await api('DELETE',`/api/tables/subscriptions/data/${subsByName[channelName]}`);
+    delete subsByName[channelName];
+    if(btn){btn.className='sub-btn';btn.textContent='🔔 구독';}
+    showToast('구독 취소 🔕','info');
+  } else {
+    const r=await api('POST','/api/tables/subscriptions/data',{
+      subscriber_id:ME.id,channel_name:channelName,
+      channel_owner_id:channelOwnerId||0,created_at:new Date().toISOString()
+    });
+    if(r.id){
+      subsByName[channelName]=r.id;
+      if(btn){btn.className='sub-btn subed';btn.textContent='✅ 구독중';}
+      showToast(channelName+' 구독! 🔔','ok');
+    }
+  }
+  algoData['🔔 구독']=Math.min(100,algoData['🔔 구독']+8);
+  renderAlgo('sidebarAlgo');renderAlgo('modalAlgo');
+  loadSubCount(channelName);
+}
+
+// ── ALGO ──
+function renderAlgo(id) {
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML=Object.entries(algoData).map(([k,v],i)=>`
+    <div class="algo-item">
+      <div class="algo-label">${k}</div>
+      <div class="algo-bar-bg"><div class="algo-bar" style="width:${v}%;background:${algoCols[i%algoCols.length]}"></div></div>
+      <div class="algo-val" style="color:${algoCols[i%algoCols.length]}">${v}%</div>
+    </div>`).join('');
+}
+
+// ── NAV ──
+function setNav(id){document.querySelectorAll('.sidebar-item[id^="nav-"]').forEach(e=>e.classList.remove('active'));const el=document.getElementById('nav-'+id);if(el)el.classList.add('active');}
+
+// ── CARD ──
+function renderCard(v, trending=false) {
+  const liked=!!likes[v.id];
+  return `<div class="video-card${trending?' trending':''}" onclick="openVideo(${v.id})">
+    <div class="video-thumb"><span>${v.emoji||'🎬'}</span>
+      <div class="thumb-overlay"><div class="play-circle">▶</div></div>
+      <span class="thumb-dur">${v.duration||'?:??'}</span></div>
+    <div class="video-info">
+      <div class="video-title">${v.title}</div>
+      <div class="video-ch">${v.channel||'알수없음'}</div>
+      <div class="video-stats"><span>👁 ${fmtV(v.views)}</span><span>${ago(v.created_at)}</span><span>🏷 ${v.category||'기타'}</span></div>
+    </div>
+    <div class="video-actions" onclick="event.stopPropagation()">
+      <button class="act-btn${liked?' liked':''}" data-likeid="${v.id}" onclick="toggleLike(${v.id},event)">
+        <span class="lic">${liked?'❤️':'🤍'}</span> 좋아요
+      </button>
+      <button class="act-btn" onclick="openVideo(${v.id});event.stopPropagation()">💬 댓글</button>
+    </div>
+  </div>`;
+}
+
+// ── PAGES ──
+function showHome() {
+  setNav('home');
+  const el=document.getElementById('mainContent');
+  if(!videos.length){el.innerHTML='<div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>';return;}
+  const f=videos[0],liked=!!likes[f.id];
+  el.innerHTML=`
+    <div class="hero">
+      <div class="hero-thumb" onclick="openVideo(${f.id})">
+        <span>${f.emoji||'🎬'}</span>
+        <div class="hero-play">▶</div>
+        <span class="hero-dur">${f.duration||'?:??'}</span>
+      </div>
+      <div class="hero-info">
+        <h2>${f.title}</h2>
+        <div class="hero-meta"><span>👁 ${fmtV(f.views)}</span><span>${ago(f.created_at)}</span></div>
+        <p class="hero-desc">${f.description||'설명 없음'}</p>
+        <div class="hero-acts">
+          <button class="btn-p" onclick="openVideo(${f.id})">▶ 지금 보기</button>
+          <button class="btn-s act-btn${liked?' liked':''}" data-likeid="${f.id}" onclick="toggleLike(${f.id},event)">
+            <span class="lic">${liked?'❤️':'🤍'}</span> 좋아요
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterTab(this,'all')">전체</button>
+      <button class="tab-btn" onclick="filterTab(this,'병맛')">😂 병맛</button>
+      <button class="tab-btn" onclick="filterTab(this,'게임')">🎮 게임</button>
+      <button class="tab-btn" onclick="filterTab(this,'먹방')">🌮 먹방</button>
+      <button class="tab-btn" onclick="filterTab(this,'공포')">👻 공포</button>
+      <button class="tab-btn" onclick="filterTab(this,'음악')">🎵 음악</button>
+    </div>
+    <div class="section-header"><div class="section-title">🔥 전체 영상</div></div>
+    <div class="video-grid" id="mainGrid">${videos.map((v,i)=>renderCard(v,i<3)).join('')}</div>
+    <div class="algo-panel"><div class="algo-title">🧠 실시간 알고리즘</div><div id="mainAlgo"></div></div>`;
+  renderAlgo('mainAlgo');
+}
+
+function filterTab(el,cat){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  const g=document.getElementById('mainGrid');if(!g)return;
+  const list=cat==='all'?videos:videos.filter(v=>v.category===cat);
+  g.innerHTML=list.length?list.map((v,i)=>renderCard(v,i<3)).join(''):'<div class="loading">😢 해당 카테고리 영상 없음</div>';
+}
+function filterCat(cat){
+  setNav('home');
+  const list=videos.filter(v=>v.category===cat);
+  document.getElementById('mainContent').innerHTML=`
+    <div class="section-header"><div class="section-title">${cat} 영상</div></div>
+    <div class="video-grid">${list.length?list.map(v=>renderCard(v)).join(''):'<div class="loading">😢 영상 없음</div>'}</div>`;
+}
+function showTrending(){
+  setNav('trend');
+  const s=[...videos].sort((a,b)=>(b.views||0)-(a.views||0));
+  document.getElementById('mainContent').innerHTML=`
+    <div class="section-header"><div class="section-title">🔥 인기 영상 TOP</div></div>
+    <div class="video-grid">${s.map((v,i)=>renderCard(v,i<3)).join('')}</div>`;
+}
+async function showSubscriptions(){
+  setNav('subs');
+  const el=document.getElementById('mainContent');
+  el.innerHTML='<div class="loading"><div class="spinner"></div><span>구독 목록 로딩중...</span></div>';
+  await loadSubs();
+  const names=Object.keys(subsByName);
+  if(!names.length){el.innerHTML='<div class="loading" style="gap:16px;"><span style="font-size:56px;">📭</span><span style="text-align:center;">구독한 채널이 없어요!<br><span style="color:var(--sub);font-size:13px;">영상 클릭해서 채널 구독해보세요</span></span></div>';return;}
+  const sv=videos.filter(v=>names.includes(v.channel));
+  el.innerHTML=`
+    <div class="section-header"><div class="section-title">🔔 구독 피드 (${names.length}개 채널)</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">${names.map(ch=>`<span style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;">📺 ${ch}</span>`).join('')}</div>
+    <div class="video-grid">${sv.length?sv.map(v=>renderCard(v)).join(''):'<div class="loading">😢 구독 채널에 영상 없음</div>'}</div>`;
+}
+function showMyVideos(){
+  setNav('my');
+  const mine=videos.filter(v=>v.owner_id==ME.id||v.channel===ME.name);
+  document.getElementById('mainContent').innerHTML=`
+    <div class="section-header">
+      <div class="section-title">👾 내 영상</div>
+      <button class="btn-p" onclick="openUploadModal()" style="font-size:12px;padding:6px 14px;">+ 새 영상</button>
+    </div>
+    <div class="video-grid">${mine.length?mine.map(v=>renderCard(v)).join(''):`
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--sub);">
+        <div style="font-size:56px;margin-bottom:12px;">🎬</div>
+        <div>아직 올린 영상이 없어요!</div>
+        <button class="btn-p" onclick="openUploadModal()" style="margin-top:16px;">+ 첫 영상 올리기</button>
+      </div>`}</div>`;
+}
+function searchVideos(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!q){showHome();return;}
+  const r=videos.filter(v=>v.title.toLowerCase().includes(q)||(v.channel||'').toLowerCase().includes(q)||(v.category||'').toLowerCase().includes(q));
+  document.getElementById('mainContent').innerHTML=`
+    <div class="section-header"><div class="section-title">🔍 "${q}" 검색 결과 (${r.length}개)</div></div>
+    <div class="video-grid">${r.length?r.map(v=>renderCard(v)).join(''):'<div class="loading">😢 검색 결과 없음</div>'}</div>`;
+}
+
+// ── VIDEO MODAL ──
+async function openVideo(videoId) {
+  const v=videos.find(x=>x.id==videoId); if(!v)return;
+  api('POST','/api/sql/execute',{sql:`UPDATE videos SET views=COALESCE(views,0)+1 WHERE id=${videoId}`});
+  v.views=(v.views||0)+1;
+  algoData['👁 조회수']=Math.min(100,algoData['👁 조회수']+2);
+  algoData['🕐 시청']=Math.min(100,algoData['🕐 시청']+3);
+  const liked=!!likes[videoId],subed=!!subsByName[v.channel];
+  const comments=await loadComments(videoId);
+
+  document.getElementById('modalContent').innerHTML=`
+    <button class="modal-close" onclick="closeVideoModal()">✕</button>
+    <div class="modal-video-wrap" id="vWrap">
+      ${v.file_id
+        ?`<video id="mVid" controls autoplay style="width:100%;height:100%;object-fit:contain;">
+             <source id="mVidSrc" src="" type="video/mp4">
+           </video>
+           <div id="vLoadMsg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);flex-direction:column;gap:10px;font-size:13px;color:var(--sub);">
+             <div class="spinner"></div><span>영상 불러오는 중...</span>
+           </div>`
+        :`<div class="video-placeholder"><span style="font-size:80px;">${v.emoji||'🎬'}</span><span>샘플 데이터 (파일 없음)</span></div>`
+      }
+    </div>
+    <div class="modal-body">
+      <div class="modal-title">${v.title}</div>
+      <div class="modal-meta-row">
+        <div class="ch-row">
+          <div class="ch-av">${(v.channel||'?')[0]}</div>
+          <div><div class="ch-name">${v.channel||'알수없음'}</div><div class="ch-subs" id="subCnt">구독자 로딩중...</div></div>
+        </div>
+        <button class="sub-btn${subed?' subed':''}" id="subBtn" onclick="toggleSub('${v.channel}',${v.owner_id||0},this)">
+          ${subed?'✅ 구독중':'🔔 구독'}
+        </button>
+      </div>
+      <div class="modal-act-row">
+        <button class="modal-act-btn${liked?' active':''}" data-likeid="${videoId}" onclick="toggleLike(${videoId},event)">
+          <span class="lic">${liked?'❤️':'🤍'}</span> 좋아요 <span id="likeCnt" style="color:var(--sub);font-size:11px;">...</span>
+        </button>
+        <button class="modal-act-btn" onclick="this.classList.toggle('active');this.innerHTML=this.classList.contains('active')?'👎 취소':'👎 싫어요'">👎 싫어요</button>
+        <button class="modal-act-btn" onclick="navigator.clipboard.writeText(location.href).catch(()=>{});showToast('링크 복사됨!','info')">🔗 공유</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--sub);">👁 ${fmtV(v.views)}</span>
+      </div>
+      <div class="algo-panel" style="margin-bottom:18px;"><div class="algo-title">🧠 이 영상 알고리즘</div><div id="modalAlgo"></div></div>
+      <div class="comments-h">💬 댓글 <span style="color:var(--sub);font-size:13px;font-weight:400;">${comments.length}개</span></div>
+      <div class="comment-inp-row">
+        <div class="comment-av" style="background:linear-gradient(135deg,var(--accent),var(--accent3))">${(ME.name||'?')[0]}</div>
+        <div class="comment-inp-wrap">
+          <input id="cmtIn" type="text" placeholder="댓글 입력... 🤪" onkeydown="if(event.key==='Enter')submitComment(${videoId})">
+          <button class="comment-submit" onclick="submitComment(${videoId})">달기 🚀</button>
+        </div>
+      </div>
+      <div id="cmtList">${renderComments(comments)}</div>
+    </div>`;
+
+  document.getElementById('videoModal').classList.add('open');
+  renderAlgo('modalAlgo');
+  loadSubCount(v.channel);
+  loadLikeCount(videoId);
+  if(v.file_id) loadVideoBlob(v.file_id);
+}
+
+async function loadSubCount(ch){
+  try{const r=await api('POST','/api/sql/execute',{sql:`SELECT COUNT(*) as cnt FROM subscriptions WHERE channel_name='${ch}'`});const el=document.getElementById('subCnt');if(el)el.textContent='구독자 '+fmtV(r.data?.[0]?.cnt||0)+'명';}catch(e){}
+}
+async function loadLikeCount(vid){
+  try{const r=await api('POST','/api/sql/execute',{sql:`SELECT COUNT(*) as cnt FROM likes WHERE video_id=${vid}`});const el=document.getElementById('likeCnt');if(el)el.textContent=fmtV(r.data?.[0]?.cnt||0);}catch(e){}
+}
+async function loadVideoBlob(fileId){
+  try{
+    const res=await fetch(`${BASE}/api/files/${fileId}`,{headers:{'Authorization':'Bearer '+TOKEN,'ngrok-skip-browser-warning':'true'}});
+    if(!res.ok)throw new Error(res.status);
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const vid=document.getElementById('mVid');
+    const src=document.getElementById('mVidSrc');
+    const msg=document.getElementById('vLoadMsg');
+    if(vid&&src){src.src=url;vid.load();if(msg)msg.style.display='none';}
+  }catch(e){
+    const msg=document.getElementById('vLoadMsg');
+    if(msg)msg.innerHTML=`<span style="font-size:32px;">😢</span><span>영상 로드 실패 (${e.message})</span>`;
+  }
+}
+async function loadComments(vid){
+  try{const r=await api('POST','/api/sql/execute',{sql:`SELECT * FROM comments WHERE video_id=${vid} ORDER BY id DESC LIMIT 60`});return r.data||[];}catch(e){return[];}
+}
+function renderComments(list){
+  if(!list.length)return'<div style="text-align:center;padding:24px;color:var(--sub);font-size:13px;">아직 댓글이 없어요. 첫 댓글! 🎉</div>';
+  return list.map(c=>`<div class="comment"><div class="c-av" style="background:${c.color||'#ff2d78'}">${c.emoji||'😊'}</div>
+    <div><div class="c-author">${c.user_name||'익명'}<span class="c-time">${ago(c.created_at)}</span></div>
+    <div class="c-text">${c.content}</div></div></div>`).join('');
+}
+async function submitComment(videoId){
+  const inp=document.getElementById('cmtIn');
+  const text=inp.value.trim(); if(!text)return;
+  inp.value='';
+  const emoji=rndE(),color=rndC();
+  await api('POST','/api/tables/comments/data',{
+    video_id:videoId,user_id:ME.id,user_name:ME.name||ME.email.split('@')[0],
+    content:text,emoji,color,created_at:new Date().toISOString()
+  });
+  algoData['💬 댓글']=Math.min(100,algoData['💬 댓글']+5);
+  renderAlgo('sidebarAlgo');renderAlgo('modalAlgo');
+  const list=document.getElementById('cmtList');
+  const div=document.createElement('div');
+  div.innerHTML=renderComments([{user_name:ME.name,content:text,emoji,color,created_at:new Date().toISOString()}]);
+  if(list.textContent.includes('첫 댓글'))list.innerHTML='';
+  list.insertBefore(div.firstChild,list.firstChild);
+  showToast('댓글 달렸어요! 💬','ok');
+}
+function closeVideoModal(){
+  const vid=document.getElementById('mVid');if(vid){vid.pause();vid.src='';}
+  document.getElementById('videoModal').classList.remove('open');
+}
+
+// ── UPLOAD ──
+function openUploadModal(){
+  selectedFile=null;
+  document.getElementById('filePreview').style.display='none';
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('upTitle').value='';
+  document.getElementById('upDesc').value='';
+  document.getElementById('upErr').style.display='none';
+  document.getElementById('fileInput').value='';
+  const btn=document.getElementById('upSubmitBtn');
+  btn.style.opacity='.5';btn.style.pointerEvents='none';btn.textContent='📁 파일을 먼저 선택하세요';
+  document.getElementById('uploadModalOverlay').classList.add('open');
+}
+function closeUploadModal(){document.getElementById('uploadModalOverlay').classList.remove('open');}
+function handleFileDrop(e){const f=e.dataTransfer.files[0];if(f)handleFileSelect(f);}
+function handleFileSelect(file){
+  if(!file||!file.type.startsWith('video/')){showToast('비디오 파일만 가능해요!','err');return;}
+  selectedFile=file;
+  const vid=document.getElementById('previewVid');
+  vid.src=URL.createObjectURL(file);
+  document.getElementById('filePreview').style.display='block';
+  document.getElementById('fileInfoTxt').textContent=`📄 ${file.name}  |  💾 ${(file.size/1024/1024).toFixed(1)} MB`;
+  const t=document.getElementById('upTitle');if(!t.value)t.value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+  const btn=document.getElementById('upSubmitBtn');btn.style.opacity='1';btn.style.pointerEvents='auto';btn.textContent='🚀 업로드하기';
+}
+async function submitUpload(){
+  const title=document.getElementById('upTitle').value.trim();
+  const desc=document.getElementById('upDesc').value.trim();
+  const cat=document.getElementById('upCat').value;
+  const errEl=document.getElementById('upErr');
+  if(!title){errEl.style.display='block';errEl.textContent='제목을 입력하세요!';return;}
+  if(!selectedFile){errEl.style.display='block';errEl.textContent='파일을 선택하세요!';return;}
+  errEl.style.display='none';
+  const btn=document.getElementById('upSubmitBtn');
+  btn.style.opacity='.5';btn.style.pointerEvents='none';btn.textContent='⏳ 업로드 중...';
+  document.getElementById('progWrap').style.display='block';
+  try{
+    const fileRes=await uploadXHR(selectedFile);
+    if(!fileRes.id)throw new Error('파일 업로드 응답 이상: '+JSON.stringify(fileRes));
+    const duration=fmtDur(document.getElementById('previewVid').duration);
+    const res=await api('POST','/api/tables/videos/data',{
+      title,description:desc,channel:ME.name||ME.email.split('@')[0],
+      owner_id:ME.id,category:cat,emoji:rndE(),duration,views:0,
+      file_id:fileRes.id,created_at:new Date().toISOString()
+    });
+    if(!res.id)throw new Error('DB 저장 실패');
+    closeUploadModal();
+    showToast('🎬 업로드 완료!','ok');
+    await loadVideos();
+    showHome();
+  }catch(e){
+    errEl.style.display='block';errEl.textContent='실패: '+e.message;
+    btn.style.opacity='1';btn.style.pointerEvents='auto';btn.textContent='🚀 다시 시도';
+  }
+}
+function uploadXHR(file){
+  return new Promise((res,rej)=>{
+    const fd=new FormData();fd.append('file',file);
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST',BASE+'/api/files');
+    xhr.setRequestHeader('Authorization','Bearer '+TOKEN);
+    xhr.setRequestHeader('ngrok-skip-browser-warning','true');
+    xhr.upload.onprogress=e=>{
+      if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);
+        document.getElementById('progBar').style.width=p+'%';
+        document.getElementById('progPct').textContent=p+'%';}
+    };
+    xhr.onload=()=>{try{res(JSON.parse(xhr.responseText))}catch(e){rej(e)}};
+    xhr.onerror=()=>rej(new Error('네트워크 오류'));
+    xhr.send(fd);
+  });
+}
+
+// ── TOAST ──
+function showToast(msg,type='ok'){
+  const c=document.getElementById('toastCont');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${{ok:'✅',info:'ℹ️',err:'❌'}[type]||'✅'}</span><span>${msg}</span>`;
+  c.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeVideoModal();});
+document.getElementById('uploadModalOverlay').addEventListener('click',function(e){if(e.target===this)closeUploadModal();});
+</script>
+</body>
+</html>
